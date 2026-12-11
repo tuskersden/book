@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your stay — Tuskers Den Forest Resort, Lataguri</title>
+<meta name="description" content="Book a room at Tuskers Den Forest Resort, Lataguri, opposite Gorumara National Park. See free rooms and prices for your dates.">
+<meta name="referrer" content="no-referrer">
+<style>
+  /* Tuskers Den website booking page (PMS 5a-1). Look: DESIGN.md (forest lodge). No web fonts, no tracking. */
+  :root{--bg:#f6f4ee;--card:#fff;--card-2:#faf8f3;--ink:#1f2a24;--muted:#66706a;--line:#e4e0d6;--brand:#1f4d3a;--brand-deep:#163a2c;--brand-soft:#e6efe9;--accent:#c98a1b;
+    --ok:#1f7a4a;--ok-bg:#e7f5ed;--warn:#a15c00;--warn-bg:#fff4e0;--bad:#b42318;--bad-bg:#fdecea;--radius:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif}
+  header{background:linear-gradient(135deg,var(--brand-deep),var(--brand));color:#fff;padding:18px 16px 22px}
+  header .in{max-width:880px;margin:0 auto}
+  header h1{margin:0;font-size:22px;letter-spacing:.2px}
+  header p{margin:2px 0 0;opacity:.85;font-size:14px}
+  main{max-width:880px;margin:-12px auto 40px;padding:0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(31,42,36,.05)}
+  h2{font-size:18px;margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}
+  @media (max-width:720px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  input,select,textarea{width:100%;min-height:46px;border:1px solid #cfd5cf;border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink);background:#fff}
+  textarea{min-height:70px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,77,58,.18)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:600 15px/1 inherit;cursor:pointer;width:100%}
+  .btn:hover{background:var(--brand-deep)} .btn:disabled{opacity:.55;cursor:wait}
+  .btn.sec{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .room{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+  @media (max-width:720px){.room{grid-template-columns:1fr}}
+  .room h3{margin:0;font-size:17px}
+  .room .price{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .room .act{min-width:220px}
+  .room.off{opacity:.6}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.bad{background:var(--bad-bg);color:var(--bad)}
+  .alert{border-radius:10px;padding:10px 12px;margin:0 0 12px;border-left:4px solid var(--warn);background:var(--warn-bg)}
+  .alert.bad{border-color:var(--bad);background:var(--bad-bg)} .alert.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}
+  .sum b{text-align:right}
+  .total{font-size:24px;font-weight:700}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink)} .chk input{width:22px;min-height:22px;margin-top:2px}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700}
+  .hide{display:none!important}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+  a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Tuskers Den Forest Resort</h1><p>Lataguri · opposite Gorumara National Park · Book your stay</p></div></header>
+<main>
+  <div id="msg"></div>
+  <section class="card" id="sSearch">
+    <h2>Check free rooms</h2>
+    <div class="grid">
+      <div><label for="ci">Check-in</label><input type="date" id="ci"></div>
+      <div><label for="co">Check-out</label><input type="date" id="co"></div>
+      <div><label for="ad">Adults</label><select id="ad"></select></div>
+      <div><label for="ch">Children</label><select id="ch"></select></div>
+      <div><label for="rm">Rooms</label><select id="rm"></select></div>
+      <div class="wide" style="grid-column:1/-1"><button class="btn" id="go" type="button">See free rooms and prices</button></div>
+    </div>
+    <p class="muted small" id="note" style="margin:10px 0 0"></p>
+  </section>
+  <section id="sResults"></section>
+  <section class="card hide" id="sDetails"></section>
+  <section class="card hide" id="sDone"></section>
+</main>
+<footer>Prices include GST. <span id="foot"></span></footer>
+<script>
+(function () {
+  'use strict';
+  // Live web app address. A test copy on this computer may point elsewhere with ?api=
+  var API = 'https://script.google.com/macros/s/AKfycbzminuLG5Uj17OcEm3yTaTUHOWSEqBx7wvGVNeq1vpqNdPJpUJIB2bUfnXyR96xcOg7/exec';
+  try { var q0 = new URLSearchParams(location.search).get('api'); if (q0 && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) API = q0; } catch (e) {}
+
+  var INFO = null, HOLD = null, timer = null, busy = false;
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function fdate(d) { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } }
+  function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function show(id, on) { $(id).classList.toggle('hide', !on); }
+  function say(text, cls) { $('#msg').innerHTML = text ? '<div class="alert ' + (cls || '') + '" role="alert">' + esc(text) + '</div>' : ''; if (text) $('#msg').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function call(a, p, post) {
+    var req = post
+      ? fetch(API + '?api=online', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: a, p: p }) })
+      : fetch(API + '?api=online&a=' + a + '&p=' + encodeURIComponent(JSON.stringify(p || {})));
+    return req.then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error(r.error || 'Please try again.'); return r.data; },
+      function (e) { throw new Error(e && /^Sorry|Please/.test(e.message) ? e.message : 'Could not reach the resort. Please check your internet and try again.'); });
+  }
+  function nums(sel, from, to, cur) { var h = ''; for (var i = from; i <= to; i++) h += '<option' + (i === cur ? ' selected' : '') + '>' + i + '</option>'; $(sel).innerHTML = h; }
+  function query() { return { checkIn: $('#ci').value, checkOut: $('#co').value, adults: +$('#ad').value, children: +$('#ch').value, rooms: +$('#rm').value }; }
+  function contactLine() { return INFO && INFO.contact ? ' on ' + INFO.contact : ''; }
+
+  function start() {
+    nums('#ad', 1, 12, 2); nums('#ch', 0, 8, 0); nums('#rm', 1, 4, 1);
+    call('info', {}).then(function (i) {
+      INFO = i;
+      $('#foot').textContent = i.contact ? 'Questions? Call / WhatsApp ' + i.contact + '.' : '';
+      if (!i.open) { $('#sSearch').innerHTML = '<h2>Online booking is closed right now</h2><p>Please call or WhatsApp us' + esc(contactLine()) + ' to book.</p>'; return; }
+      nums('#rm', 1, i.maxRooms || 4, 1);
+      var t = i.today; $('#ci').min = t; $('#ci').max = addDays(t, i.daysAhead || 365);
+      $('#ci').value = $('#ci').value || addDays(t, 1); $('#co').min = addDays($('#ci').value, 1); $('#co').value = $('#co').value || addDays($('#ci').value, 1);
+      $('#note').textContent = (i.note ? i.note + ' ' : '') + 'Up to ' + i.maxNights + ' nights and ' + i.maxRooms + ' rooms online.';
+    }).catch(function (e) { say(e.message, 'bad'); });
+    $('#ci').onchange = function () { var c = $('#ci').value; if (!c) return; $('#co').min = addDays(c, 1); if (!$('#co').value || $('#co').value <= c) $('#co').value = addDays(c, 1); };
+    $('#go').onclick = search;
+  }
+
+  function search() {
+    if (busy) return; var q = query();
+    if (!q.checkIn || !q.checkOut) return say('Choose your check-in and check-out dates.', 'bad');
+    busy = true; say(''); $('#go').disabled = true; $('#go').textContent = 'Checking…';
+    show('#sDetails', false); show('#sDone', false); stopTimer();
+    call('search', q).then(function (d) { renderResults(d); })
+      .catch(function (e) { say(e.message, 'bad'); $('#sResults').innerHTML = ''; })
+      .then(function () { busy = false; $('#go').disabled = false; $('#go').textContent = 'See free rooms and prices'; });
+  }
+  function renderResults(d) {
+    var q = d.query, n = q.nights, any = d.types.some(function (t) { return t.available; });
+    var h = '<h2 style="margin:16px 4px 8px">' + esc(fdate(q.checkIn)) + ' → ' + esc(fdate(q.checkOut)) + ' · ' + n + ' night' + (n > 1 ? 's' : '') + ' · ' + q.rooms + ' room' + (q.rooms > 1 ? 's' : '') + '</h2>';
+    if (!any) h += '<div class="alert">No rooms are free online for these dates and guests. Try other dates, or call / WhatsApp us' + esc(contactLine()) + '.</div>';
+    d.types.forEach(function (t, i) {
+      var cap = (t.maxA ? 'Up to ' + t.maxA + ' adults' + (t.maxC >= 0 ? ' + ' + t.maxC + ' child' + (t.maxC === 1 ? '' : 'ren') : '') + ' per room' : '');
+      h += '<div class="card room' + (t.available ? '' : ' off') + '"><div><h3>' + esc(t.name) + '</h3>' +
+        (t.desc ? '<p class="muted small" style="margin:4px 0">' + esc(t.desc) + '</p>' : '') +
+        '<p class="small" style="margin:4px 0">' + esc(cap) + (t.left ? ' <span class="tag warn">Only ' + t.left + ' left</span>' : '') +
+        (!t.available ? ' <span class="tag bad">' + (t.fits ? 'Not available for these dates' : 'Too many guests for ' + q.rooms + ' room' + (q.rooms > 1 ? 's' : '')) + '</span>' : '') + '</p></div>';
+      if (t.available) {
+        h += '<div class="act"><label for="m' + i + '">Meal plan</label><select id="m' + i + '" data-i="' + i + '">' + t.prices.map(function (p, j) {
+          return '<option value="' + j + '">' + esc(p.meal) + ' — ' + money(p.total) + '</option>'; }).join('') + '</select>' +
+          '<div class="price" id="p' + i + '" style="margin:8px 0 2px">' + money(t.prices[0].total) + '</div><div class="muted small" style="margin-bottom:8px">total for ' + n + ' night' + (n > 1 ? 's' : '') + ', incl. GST</div>' +
+          '<button class="btn" type="button" data-pick="' + i + '">Choose</button></div>';
+      }
+      h += '</div>';
+    });
+    $('#sResults').innerHTML = h;
+    [].forEach.call(document.querySelectorAll('select[data-i]'), function (s) { s.onchange = function () { var i = +s.getAttribute('data-i'); $('#p' + i).textContent = money(d.types[i].prices[+s.value].total); }; });
+    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-pick'); hold(d.types[i], d.types[i].prices[+$('#m' + i).value].meal, q, b); }; });
+    $('#sResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function hold(t, meal, q, btn) {
+    if (busy) return; busy = true; btn.disabled = true; btn.textContent = 'Keeping your room…'; say('');
+    call('hold', Object.assign({ cat: t.cat, meal: meal }, q), true).then(function (h) { HOLD = h; details(); })
+      .catch(function (e) { say(e.message, 'bad'); btn.disabled = false; btn.textContent = 'Choose'; })
+      .then(function () { busy = false; });
+  }
+  function details() {
+    var h = HOLD, q = h.query, n = q.nights;
+    $('#sDetails').innerHTML = '<h2>Your stay</h2>' +
+      '<div class="alert ok small">We are keeping this room for you for <span class="timer" id="tm"></span>. Please send your request before then.</div>' +
+      '<div class="sum"><span>Room</span><b>' + q.rooms + ' × ' + esc(h.name) + '</b><span>Meal plan</span><b>' + esc(h.meal) + '</b>' +
+      '<span>Check-in</span><b>' + esc(fdate(q.checkIn)) + '</b><span>Check-out</span><b>' + esc(fdate(q.checkOut)) + '</b>' +
+      '<span>Guests</span><b>' + q.adults + ' adult' + (q.adults > 1 ? 's' : '') + (q.children ? ', ' + q.children + ' child' + (q.children > 1 ? 'ren' : '') : '') + '</b>' +
+      '<span>Nights</span><b>' + n + '</b><span>Total (incl. GST)</span><b class="total">' + money(h.total) + '</b></div>' +
+      '<p class="small" style="margin:8px 0 14px">' + (INFO.payPct >= 100 ? 'The full amount is paid in advance.' : INFO.payPct + '% (' + money(h.payNow) + ') is paid in advance.') +
+      ' After you send this request we will call or WhatsApp you to confirm and take the payment.</p>' +
+      '<div class="grid" style="grid-template-columns:1fr 1fr"><div class="wide"><label for="nm">Full name</label><input id="nm" autocomplete="name" maxlength="80"></div>' +
+      '<div><label for="ph">Mobile (WhatsApp)</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="16"></div>' +
+      '<div><label for="em">E-mail (optional)</label><input id="em" type="email" autocomplete="email" maxlength="100"></div>' +
+      '<div class="wide"><label for="rq">Requests (optional): arrival time, ages of children, safari, pickup…</label><textarea id="rq" maxlength="300"></textarea></div></div>' +
+      '<div class="card" style="background:var(--card-2);margin:12px 0"><b>Cancellation policy</b><p class="small" style="margin:4px 0 8px">' + esc(INFO.cancelText) + '</p>' +
+      '<label class="chk"><input type="checkbox" id="ag"> I accept the cancellation policy.</label></div>' +
+      '<div class="grid" style="grid-template-columns:1fr 2fr"><button class="btn sec" type="button" id="back">‹ Change</button><button class="btn" type="button" id="send">Send booking request</button></div>';
+    show('#sDetails', true); $('#sResults').innerHTML = ''; $('#sDetails').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#back').onclick = function () { stopTimer(); show('#sDetails', false); search(); };
+    $('#send').onclick = send;
+    startTimer(h.minutes * 60);
+  }
+  function startTimer(secs) {
+    var end = Date.now() + secs * 1000; stopTimer();
+    var tick = function () { var s = Math.max(0, Math.round((end - Date.now()) / 1000)); var el = $('#tm'); if (el) el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+      if (!s) { stopTimer(); if (el) el.parentNode.className = 'alert small'; if (el) el.parentNode.textContent = 'The time to keep this room has ended. You can still send the request; we will check the room is still free.'; } };
+    tick(); timer = setInterval(tick, 1000);
+  }
+  function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+  function send() {
+    if (busy) return;
+    var p = { holdId: HOLD.holdId, token: HOLD.token, name: $('#nm').value.trim(), phone: $('#ph').value.trim(), email: $('#em').value.trim(), requests: $('#rq').value.trim(), agree: $('#ag').checked };
+    if (p.name.length < 2) return say('Please enter your full name.', 'bad');
+    if (p.phone.replace(/\D/g, '').length < 10) return say('Please enter a valid mobile number.', 'bad');
+    if (!p.agree) return say('Please accept the cancellation policy.', 'bad');
+    busy = true; $('#send').disabled = true; $('#send').textContent = 'Sending…'; say('');
+    call('request', p, true).then(function (d) {
+      stopTimer(); show('#sDetails', false); show('#sSearch', false);
+      $('#sDone').innerHTML = '<h2>Request received ✓</h2><div class="alert ok">' + esc(d.message) + '</div>' +
+        '<div class="sum"><span>Booking no.</span><b>' + esc(d.bookingId) + '</b><span>Check-in</span><b>' + esc(fdate(d.checkIn)) + '</b><span>Check-out</span><b>' + esc(fdate(d.checkOut)) + '</b>' +
+        '<span>Total (incl. GST)</span><b class="total">' + money(d.total) + '</b></div>' +
+        (d.contact ? '<p class="small">Questions? Call / WhatsApp ' + esc(d.contact) + '.</p>' : '');
+      show('#sDone', true); $('#sDone').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      HOLD = null;
+    }).catch(function (e) { say(e.message, 'bad'); $('#send').disabled = false; $('#send').textContent = 'Send booking request'; })
+      .then(function () { busy = false; });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
