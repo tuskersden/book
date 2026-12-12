@@ -73,8 +73,8 @@
 <script>
 (function () {
   'use strict';
-  // Live web app address. A test copy on this computer may point elsewhere with ?api=
-  var API = 'https://script.google.com/macros/s/AKfycbzminuLG5Uj17OcEm3yTaTUHOWSEqBx7wvGVNeq1vpqNdPJpUJIB2bUfnXyR96xcOg7/exec';
+  // Public booking address of the web app (a separate deployment that anyone can open; it answers booking questions only). A test copy on this computer may point elsewhere with ?api=
+  var API = 'https://script.google.com/macros/s/AKfycbwGlzvKeDy8qOepzacraiflJLR7472rN27-0Zgzhar8E0L56j8kYLUzi1PEnrVdg9sz/exec';
   try { var q0 = new URLSearchParams(location.search).get('api'); if (q0 && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) API = q0; } catch (e) {}
 
   var INFO = null, HOLD = null, timer = null, busy = false;
